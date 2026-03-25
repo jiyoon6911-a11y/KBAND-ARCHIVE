@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-BAND FESTIVAL ARCHIVE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Pretendard:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --summer-green: #22c55e;
+            --forest-deep: #14532d;
+            --ocean-blue: #3b82f6;
+            --soft-mint: #f0fdf4;
+            --deep-slate: #0f172a;
+        }
+
+        /* ✨ Custom Cursor Styles */
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--soft-mint);
+            color: #1e293b;
+            scroll-behavior: smooth;
+            cursor: none;
+            background-image: 
+                linear-gradient(to bottom, rgba(240, 253, 244, 0.7), rgba(240, 253, 244, 0.9)),
+                url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=2000');
+            background-attachment: fixed;
+            background-size: cover;
+        }
+
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--summer-green);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease-out;
+        }
+
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--summer-green);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.15s ease-out;
+            opacity: 0.5;
+        }
+
+        .cursor-hover #cursor-outline {
+            transform: scale(1.5);
+            background-color: rgba(34, 197, 94, 0.1);
+            border-color: var(--ocean-blue);
+            opacity: 0.8;
+        }
+
+        .font-hand { font-family: 'Gaegu', cursive; }
+
+        /* Animation States */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        /* Typography & Readability */
+        .hero-title {
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            line-height: 1.1;
+        }
+        .hero-sub {
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #059669 0%, #2563eb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #22c55e; border-radius: 6px; border: 3px solid #f1f5f9; }
+
+        /* Era Card Styles */
+        .era-card {
+            position: relative;
+            padding: 3.5rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 3rem;
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.05);
+            margin-bottom: 5rem;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .era-tag {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.6rem 2.5rem;
+            background: var(--summer-green);
+            color: white;
+            font-weight: 800;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px -5px rgba(34, 197, 94, 0.4);
+            z-index: 10;
+        }
+
+        /* 드롭다운 */
+        .nav-dropdown {
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+        .nav-item:hover .nav-dropdown {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Roadmap Grid Styling */
+        .roadmap-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2.5rem;
+            perspective: 1000px;
+        }
+
+        .calendar-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 280px;
+        }
+
+        .vinyl-record {
+            position: absolute;
+            right: -60px;
+            top: 50%;
+            transform: translateY(-50%) rotate(0deg);
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle at center, #333 0%, #111 40%, #222 41%, #111 60%, #333 100%);
+            border-radius: 50%;
+            border: 2px solid #333;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: -1;
+            opacity: 0;
+        }
+
+        .calendar-card:hover .vinyl-record {
+            right: -30px;
+            rotate: 180deg;
+            opacity: 1;
+        }
+
+        .month-num {
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1;
+            background: linear-gradient(180deg, #dcfce7 0%, transparent 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            z-index: 0;
+        }
+
+        .history-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, #22c55e, #3b82f6);
+            z-index: 0;
+        }
+
+        /* Quiz UI */
+        .quiz-step { display: none; }
+        .quiz-step.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-overlay {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Major Guide List Styling (No Photos) */
+        .guide-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 2.5rem;
+            padding: 4rem;
+            border-left: 12px solid var(--summer-green);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        .guide-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-[100] transition-all duration-500 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center bg-white/80 backdrop-blur-2xl rounded-full px-8 py-3 shadow-xl border border-white/40">
+            <a href="#" class="text-2xl font-bold font-hand text-green-700 flex items-center gap-2">
+                <i class="fa-solid fa-compact-disc animate-spin-slow text-green-500"></i> K-BAND ARCHIVE
+            </a>
+            
+            <div class="hidden md:flex space-x-1 font-bold text-slate-700 items-center">
+                <div class="nav-item relative px-4 py-2 group">
+                    <span class="cursor-pointer hover:text-green-600 transition flex items-center gap-1 uppercase text-xs tracking-widest">Archive <i class="fa-solid fa-chevron-down text-[10px] opacity-50 group-hover:rotate-180 transition-transform"></i></span>
+                    <div class="nav-dropdown absolute top-full left-0 mt-4 w-56 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-100 p-2 overflow-hidden">
+                        <a href="#history" class="block px-4 py-3 text-sm hover:bg-green-500 hover:text-white rounded-xl transition">한국 인디 음악 역사</a>
+                        <a href="#insight" class="block px-4 py-3 text-sm hover:bg-green-500 hover:text-white rounded-xl transition">산업 분석 리포트</a>
+                    </div>
+                </div>
+
+                <div class="nav-item relative px-4 py-2 group">
+                    <span class="cursor-pointer hover:text-green-600 transition flex items-center gap-1 uppercase text-xs tracking-widest">Festival Guide <i class="fa-solid fa-chevron-down text-[10px] opacity-50 group-hover:rotate-180 transition-transform"></i></span>
+                    <div class="nav-dropdown absolute top-full left-0 mt-4 w-56 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-100 p-2 overflow-hidden">
+                        <a href="#calendar" class="block px-4 py-3 text-sm hover:bg-green-500 hover:text-white rounded-xl transition">2026 연간 로드맵</a>
+                        <a href="#festivals" class="block px-4 py-3 text-sm hover:bg-green-500 hover:text-white rounded-xl transition">5대 메이저 상세</a>
+                    </div>
+                </div>
+
+                <div class="nav-item relative px-4 py-2 group">
+                    <span class="cursor-pointer hover:text-green-600 transition flex items-center gap-1 uppercase text-xs tracking-widest">Interactive <i class="fa-solid fa-chevron-down text-[10px] opacity-50 group-hover:rotate-180 transition-transform"></i></span>
+                    <div class="nav-dropdown absolute top-full left-0 mt-4 w-56 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-100 p-2 overflow-hidden">
+                        <a href="#ai-assistant" class="block px-4 py-3 text-sm hover:bg-green-500 hover:text-white rounded-xl transition flex items-center justify-between font-bold font-hand text-lg">✨ AI 큐레이터</a>
+                        <a href="#quiz" class="block px-4 py-3 text-sm hover:bg-green-500 hover:text-white rounded-xl transition">내 성향 찾기</a>
+                    </div>
+                </div>
+            </div>
+            <div class="w-10"></div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen flex items-center justify-center overflow-hidden parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&q=80&w=2000');">
+        <div class="absolute inset-0 bg-black/30"></div>
+        <div class="relative z-10 text-center text-white px-4 max-w-5xl">
+            <div class="reveal active">
+                <span class="inline-block px-6 py-2 bg-green-500 rounded-full text-xs font-black tracking-widest mb-8 shadow-2xl uppercase">The Complete Archive of Korea Indie & Band</span>
+                <h1 class="hero-title text-6xl md:text-[8.5rem] font-hand mb-6 tracking-tighter">다시, 우리들의<br><span class="text-green-400">푸르른 속으로</span></h1>
+                <p class="hero-sub text-xl md:text-3xl font-light mb-12 font-hand opacity-90">언더그라운드의 저항정신에서 글로벌 주류의 중심까지.<br>대한민국 밴드 음악의 모든 순간을 담은 압도적 아카이브입니다.</p>
+                <div class="flex flex-col md:flex-row justify-center gap-6">
+                    <a href="#history" class="px-12 py-5 bg-white text-green-900 rounded-full font-black text-xl transition-all shadow-2xl hover:scale-105 active:scale-95">역사 아카이브 탐험 <i class="fa-solid fa-arrow-right ml-2"></i></a>
+                    <a href="#calendar" class="px-12 py-5 bg-green-500/40 backdrop-blur-md border border-white/30 text-white rounded-full font-black text-xl transition-all hover:bg-white/10">2026 페스티벌 일정</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- History Section -->
+    <section id="history" class="py-32 relative z-10 section-overlay">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row gap-20 items-end mb-32 reveal">
+                <div class="md:w-2/3">
+                    <h2 class="text-2xl font-black text-green-700 mb-6 tracking-widest uppercase">The Heritage</h2>
+                    <h3 class="text-6xl md:text-8xl font-black leading-tight mb-8">한국 인디 음악<br><span class="text-gradient">30년의 기록</span></h3>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="history-line"></div>
+                <!-- Era 1 -->
+                <div class="era-card reveal">
+                    <div class="era-tag">1995 - 1999 : THE GENESIS</div>
+                    <div class="grid lg:grid-cols-2 gap-16 items-start">
+                        <div class="space-y-6">
+                            <h4 class="text-4xl font-black text-slate-900">홍대 지하, '드럭(Drug)'과 조선 펑크</h4>
+                            <p class="text-slate-600 leading-relaxed text-lg font-light">1995년 홍대 앞 클럽 **'드럭'**의 개업은 한국 대중음악사의 변곡점이었습니다. **크라잉넛**, **노브레인** 같은 밴드들이 등장하여 '말달리자' 신드롬을 일으키며 '인디' 정체성을 확립했습니다.</p>
+                        </div>
+                        <div class="bg-green-50/50 p-8 rounded-[2rem] border border-green-200 font-hand text-3xl text-green-800 shadow-inner">"우리는 소리치기 위해 무대에 섰다."</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ✨ AI Assistant Section -->
+    <section id="ai-assistant" class="py-32 relative overflow-hidden section-overlay">
+        <div class="absolute top-0 left-0 w-64 h-64 bg-green-300/20 rounded-full blur-3xl -translate-x-1/2"></div>
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <h2 class="text-6xl font-hand text-green-900 mb-6">✨ AI 밴드 & 페스티벌 큐레이터</h2>
+            <p class="text-xl text-slate-600 mb-12">당신을 위한 <strong>최적의 페스티벌 여정</strong>을 제안합니다.</p>
+            <div class="bg-white/90 backdrop-blur-xl rounded-[3.5rem] shadow-2xl p-10 border border-white text-left relative z-10">
+                <div id="ai-chat-response" class="h-80 overflow-y-auto mb-8 p-8 bg-white/50 rounded-3xl border border-slate-100 text-slate-700 leading-relaxed space-y-4 shadow-inner font-light">
+                    <p class="font-medium italic text-slate-400">좋아하는 아티스트나 분위기를 말씀해 주세요.</p>
+                </div>
+                <div class="flex gap-4">
+                    <input type="text" id="ai-input" placeholder="분위기를 입력하세요..." class="flex-grow px-8 py-5 rounded-full bg-white border border-slate-100 focus:ring-2 focus:ring-green-500 outline-none font-medium shadow-lg transition-all" onkeypress="if(event.keyCode==13) askGemini()">
+                    <button onclick="askGemini()" id="ai-btn" class="bg-green-600 hover:bg-green-700 text-white px-10 py-5 rounded-full font-black transition-all shadow-lg">상담하기</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roadmap Section -->
+    <section id="calendar" class="py-40 relative overflow-hidden section-overlay">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24 reveal">
+                <h2 class="text-2xl font-black text-green-700 mb-4 tracking-widest uppercase">Timeline</h2>
+                <h3 class="text-6xl font-hand text-slate-900 mb-6">2026 페스티벌 연간 로드맵</h3>
+            </div>
+            <div class="roadmap-container">
+                <script>
+                    const roadmap = [
+                        { m: '01', n: 'FIRST MUSIC STATION', tag: 'Indoor' },
+                        { m: '05', n: 'Beautiful Mint Life', tag: 'Spring' },
+                        { m: '06', n: 'Seoul Jazz Festival', tag: 'Luxury' },
+                        { m: '08', n: '인천 펜타포트', tag: 'Legend' },
+                        { m: '10', n: '부산 국제 록페', tag: 'Outdoor' },
+                        { m: '11', n: 'Grand Mint Festival', tag: 'Autumn' }
+                    ];
+                    roadmap.forEach(r => {
+                        document.write(`
+                            <div class="calendar-card reveal group">
+                                <div class="month-num">${r.m}</div>
+                                <div class="vinyl-record"></div>
+                                <div class="card-content mt-8">
+                                    <span class="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-lg text-[10px] font-black uppercase mb-4">${r.tag}</span>
+                                    <h4 class="text-2xl font-black text-slate-800 mb-3 font-hand">${r.n}</h4>
+                                </div>
+                                <div class="flex justify-between items-center mt-6 card-content">
+                                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-slate-400 transition group-hover:bg-green-500 group-hover:text-white shadow-md">
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+        </div>
+    </section>
+
+    <!-- Festival Guides (NO PHOTOS) -->
+    <section id="festivals" class="py-32 relative section-overlay">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-32 reveal">
+                <h2 class="text-7xl font-hand text-green-900 mb-8 underline decoration-green-400 uppercase">The 5 Major Guides</h2>
+                <p class="text-xl text-slate-600 max-w-2xl mx-auto font-light leading-relaxed">대한민국 5대 페스티벌의 상세 분석 리포트입니다.</p>
+            </div>
+
+            <div class="space-y-24">
+                <!-- 01 Pentaport -->
+                <div class="guide-card reveal">
+                    <span class="text-green-700 font-black text-sm tracking-widest block uppercase mb-4">#01 Incheon Pentaport (August)</span>
+                    <h3 class="text-5xl font-black leading-tight text-slate-900 mb-6">인천 펜타포트 락 페스티벌</h3>
+                    <p class="text-xl text-slate-600 leading-relaxed font-light mb-8">
+                        대한민국 락의 자존심이자 성지. 펜타포트는 송도 달빛축제공원을 '전 세계 락커들의 성지'로 선포했습니다. 강력한 사운드와 슬램, 기차놀이로 상징되는 뜨거운 에너지를 만끽하세요. 국내 최대 규모의 라인업과 락 스피릿이 결합된 독보적인 브랜드입니다.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="https://www.youtube.com/results?search_query=인천+펜타포트+락+페스티벌+하이라이트" target="_blank" class="px-8 py-3 bg-slate-900 text-white rounded-full font-bold hover:bg-green-600 transition text-sm">공연 리포트 시청</a>
+                    </div>
+                </div>
+
+                <!-- 02 SJF -->
+                <div class="guide-card reveal" style="border-left-color: var(--ocean-blue);">
+                    <span class="text-blue-700 font-black text-sm tracking-widest block uppercase mb-4">#02 Seoul Jazz Festival (June)</span>
+                    <h3 class="text-5xl font-black leading-tight text-slate-900 mb-6">서울 재즈 페스티벌</h3>
+                    <p class="text-xl text-slate-600 leading-relaxed font-light mb-8">
+                        초여름 도심 속 가장 우아한 휴식. 재즈를 넘어 글로벌 팝, R&B 거장들이 참여하는 세련된 낭만의 밤을 선사합니다. 고품격 사운드 시스템과 올림픽공원의 여유로운 분위기가 결합된 프리미엄 페스티벌로, 와인 한 잔과 함께 즐기는 고품격 공연의 정수를 보여줍니다.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="https://www.youtube.com/results?search_query=서울재즈페스티벌+하이라이트" target="_blank" class="px-8 py-3 bg-slate-900 text-white rounded-full font-bold hover:bg-blue-600 transition text-sm">리포트 시청</a>
+                    </div>
+                </div>
+
+                <!-- 03 Busan Rock -->
+                <div class="guide-card reveal" style="border-left-color: #f59e0b;">
+                    <span class="text-amber-700 font-black text-sm tracking-widest block uppercase mb-4">#03 Busan Int'l Rock Festival (October)</span>
+                    <h3 class="text-5xl font-black leading-tight text-slate-900 mb-6">부산 국제 록 페스티벌</h3>
+                    <p class="text-xl text-slate-600 leading-relaxed font-light mb-8">
+                        낙동강변 삼락생태공원의 개방감은 그 어떤 페스티벌도 흉내 낼 수 없습니다. 국내 최장수 전통의 역사와 자유로운 아웃도어 캠핑이 어우러지는 활기찬 정취를 느껴보세요. 부산만의 뜨거운 응원 문화와 강렬한 밴드 사운드가 만나는 열정의 현장입니다.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="https://www.youtube.com/@busanrockfest" target="_blank" class="px-8 py-3 bg-slate-900 text-white rounded-full font-bold hover:bg-amber-600 transition text-sm">리포트 시청</a>
+                    </div>
+                </div>
+
+                <!-- 04 GMF -->
+                <div class="guide-card reveal" style="border-left-color: #ef4444;">
+                    <span class="text-red-700 font-black text-sm tracking-widest block uppercase mb-4">#04 Grand Mint Festival (October)</span>
+                    <h3 class="text-5xl font-black leading-tight text-slate-900 mb-6">그랜드 민트 페스티벌</h3>
+                    <p class="text-xl text-slate-600 leading-relaxed font-light mb-8">
+                        가을 음악 신을 총결산하는 세련된 인디 소풍. 인디 팝부터 신스 팝까지 밴드 음악 트렌드의 정수를 만나는 시간입니다. 도시적인 세련미와 낭만적인 가을 공원의 무드가 결합되어 젊은 층과 음악 애호가들 사이에서 가장 선호되는 축제 중 하나입니다.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="https://www.youtube.com/@MintPaper" target="_blank" class="px-8 py-3 bg-slate-900 text-white rounded-full font-bold hover:bg-red-600 transition text-sm">리포트 시청</a>
+                    </div>
+                </div>
+
+                <!-- 05 BML -->
+                <div class="guide-card reveal" style="border-left-color: #10b981;">
+                    <span class="text-emerald-700 font-black text-sm tracking-widest block uppercase mb-4">#05 Beautiful Mint Life (May)</span>
+                    <h3 class="text-5xl font-black leading-tight text-slate-900 mb-6">뷰티풀 민트 라이프</h3>
+                    <p class="text-xl text-slate-600 leading-relaxed font-light mb-8">
+                        꽃 피는 5월의 힐링 페스티벌. 밴드 공연과 백일장, 사생대회 등 아기자기한 이벤트가 가득한 '세상에서 가장 아름다운 주말'을 약속합니다. 연인과 가족들에게 압도적인 인기를 자랑하며, 평화로운 봄날의 감성을 음악과 함께 즐길 수 있는 최고의 선택입니다.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="https://www.youtube.com/@MintPaper" target="_blank" class="px-8 py-3 bg-slate-900 text-white rounded-full font-bold hover:bg-emerald-600 transition text-sm">리포트 시청</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quiz Section (ONE SENTENCE AT A TIME) -->
+    <section id="quiz" class="py-32 relative section-overlay">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="bg-white/80 backdrop-blur-2xl rounded-[4rem] border border-white p-12 md:p-20 shadow-2xl">
+                <div id="quiz-container" class="relative z-10">
+                    <div class="text-center mb-12">
+                        <h2 class="text-5xl font-hand text-green-700 mb-4">나의 페스티벌 성향 찾기</h2>
+                        <p class="text-slate-500 font-light">당신의 취향을 분석하여 최고의 페스티벌을 추천합니다.</p>
+                    </div>
+
+                    <!-- Step 1 -->
+                    <div id="step-1" class="quiz-step active">
+                        <h4 class="text-2xl font-bold text-center mb-10 text-slate-800">Q1. 무대 앞에서 당신의 에너지는?</h4>
+                        <div class="grid gap-4">
+                            <button onclick="quizNext(2, 'active')" class="p-6 text-left bg-white border border-slate-100 rounded-3xl hover:bg-green-500 hover:text-white transition group flex justify-between items-center shadow-sm">
+                                <span class="font-bold">함께 뛰며 땀 흘리는 열광적인 타입!</span>
+                                <i class="fa-solid fa-fire text-orange-500 group-hover:text-white"></i>
+                            </button>
+                            <button onclick="quizNext(2, 'calm')" class="p-6 text-left bg-white border border-slate-100 rounded-3xl hover:bg-green-500 hover:text-white transition group flex justify-between items-center shadow-sm">
+                                <span class="font-bold">돗자리에 앉아 음미하는 타입!</span>
+                                <i class="fa-solid fa-leaf text-green-500 group-hover:text-white"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div id="step-2" class="quiz-step">
+                        <h4 class="text-2xl font-bold text-center mb-10 text-slate-800">Q2. 당신이 선호하는 악기 사운드는?</h4>
+                        <div class="grid gap-4">
+                            <button onclick="quizNext(3, 'rock')" class="p-6 text-left bg-white border border-slate-100 rounded-3xl hover:bg-green-500 hover:text-white transition flex justify-between items-center group shadow-sm">
+                                <span class="font-bold">심장을 울리는 강렬한 기타와 드럼!</span>
+                                <i class="fa-solid fa-guitar text-blue-400 group-hover:text-white"></i>
+                            </button>
+                            <button onclick="quizNext(3, 'pop')" class="p-6 text-left bg-white border border-slate-100 rounded-3xl hover:bg-green-500 hover:text-white transition flex justify-between items-center group shadow-sm">
+                                <span class="font-bold">세련된 건반과 부드러운 선율!</span>
+                                <i class="fa-solid fa-keyboard text-purple-400 group-hover:text-white"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div id="step-3" class="quiz-step">
+                        <h4 class="text-2xl font-bold text-center mb-10 text-slate-800">Q3. 어떤 배경에서 음악을 듣고 싶나요?</h4>
+                        <div class="grid gap-4">
+                            <button onclick="calculateResult('summer')" class="p-6 text-left bg-white border border-slate-100 rounded-3xl hover:bg-green-500 hover:text-white transition flex justify-between items-center group shadow-sm">
+                                <span class="font-bold">뜨거운 태양과 함께하는 여름 축제!</span>
+                                <i class="fa-solid fa-sun text-yellow-500 group-hover:text-white"></i>
+                            </button>
+                            <button onclick="calculateResult('autumn')" class="p-6 text-left bg-white border border-slate-100 rounded-3xl hover:bg-green-500 hover:text-white transition flex justify-between items-center group shadow-sm">
+                                <span class="font-bold">선선한 바람이 부는 가을 감성!</span>
+                                <i class="fa-solid fa-cloud-sun text-orange-400 group-hover:text-white"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Result -->
+                    <div id="quiz-result" class="quiz-step text-center">
+                        <div id="result-icon" class="text-8xl mb-6">🎸</div>
+                        <h3 id="result-title" class="text-4xl font-black text-green-700 mb-4">추천 페스티벌</h3>
+                        <p id="result-desc" class="text-xl text-slate-600 mb-10 font-light">추천 이유가 표시됩니다.</p>
+                        <button onclick="resetQuiz()" class="px-10 py-4 bg-green-600 text-white rounded-full font-black hover:bg-green-700 transition shadow-xl">다시 테스트하기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-20 px-6 border-t border-white/20 text-center relative z-10 section-overlay">
+        <h2 class="text-5xl font-hand text-slate-800 mb-10 leading-tight underline decoration-green-500 decoration-4">다시, 우리들의 청춘은 어떤 사운드로 기록될까요?</h2>
+        <div class="flex justify-center space-x-12 mb-12 text-3xl">
+            <a href="https://www.instagram.com/yuntack_4/" target="_blank" class="text-slate-400 hover:text-pink-500 transition"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://www.youtube.com/@jithemax" target="_blank" class="text-slate-400 hover:text-red-500 transition"><i class="fa-brands fa-youtube"></i></a>
+            <a href="https://blog.naver.com/jiyunnn_n" target="_blank" class="text-slate-400 hover:text-green-600 transition"><i class="fa-solid fa-blog"></i></a>
+        </div>
+        <p class="text-slate-500 font-medium text-sm tracking-widest uppercase">© K-BAND FESTIVAL PORTAL. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    <script>
+        const apiKey = "AIzaSyD_N4OYmznykvrNmYdOVi-39aK6pff7R64"; 
+
+        async function askGemini() {
+            const input = document.getElementById('ai-input');
+            const responseBox = document.getElementById('ai-chat-response');
+            const btn = document.getElementById('ai-btn');
+            const query = input.value.trim();
+            if (!query) return;
+
+            input.value = "";
+            btn.disabled = true;
+            responseBox.innerHTML = `<div class="flex items-center justify-center h-full"><p class="loading-dots font-bold text-green-600 text-lg">✨ Gemini가 분석 중...</p></div>`;
+
+            const systemPrompt = `대한민국 밴드/인디 음악 전문가 톤으로 한국어로 답변하세요. 추천 페스티벌, 아티스트, 곡을 포함하세요.`;
+
+            const fetchWithRetry = async (url, options, retries = 3, backoff = 1000) => {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+                    return await res.json();
+                } catch (err) {
+                    if (retries <= 0) throw err;
+                    await new Promise(resolve => setTimeout(resolve, backoff));
+                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
+                }
+            };
+
+            try {
+                const result = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: query }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                responseBox.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-green-600">$1</strong>').replace(/\n/g, '<br>');
+            } catch (err) {
+                responseBox.innerHTML = `<p class="text-red-500 font-bold text-center">오류가 발생했습니다.</p>`;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        const dot = document.getElementById('cursor-dot');
+        const outline = document.getElementById('cursor-outline');
+        window.addEventListener('mousemove', (e) => {
+            dot.style.left = `${e.clientX}px`;
+            dot.style.top = `${e.clientY}px`;
+            outline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 500, fill: "forwards" });
+        });
+        document.querySelectorAll('a, button, .calendar-card').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('active');
+            });
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) navbar.classList.add('py-2'); else navbar.classList.remove('py-2');
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('active');
+            });
+        });
+
+        let quizData = {};
+        window.quizNext = (step, val) => {
+            quizData[step - 1] = val;
+            document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+        };
+        window.calculateResult = (lastVal) => {
+            quizData[3] = lastVal;
+            document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('quiz-result').classList.add('active');
+            const title = document.getElementById('result-title');
+            const desc = document.getElementById('result-desc');
+            const icon = document.getElementById('result-icon');
+
+            if (quizData[1] === 'active' && quizData[2] === 'rock') {
+                title.innerText = "인천 펜타포트 락 페스티벌";
+                desc.innerText = "열정적인 슬램과 강력한 에너지를 발산하기에 최고의 장소입니다!";
+                icon.innerText = "🔥";
+            } else if (quizData[3] === 'summer') {
+                title.innerText = "서울 재즈 페스티벌";
+                desc.innerText = "세련된 도심 속에서 즐기는 로맨틱한 선율을 추천합니다.";
+                icon.innerText = "🎷";
+            } else {
+                title.innerText = "그랜드 민트 페스티벌";
+                desc.innerText = "선선한 가을바람과 함께 돗자리를 펴고 힐링하기 딱입니다.";
+                icon.innerText = "🍂";
+            }
+        };
+        window.resetQuiz = () => {
+            quizData = {};
+            document.querySelectorAll('.quiz-step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-1').classList.add('active');
+        };
+    </script>
+</body>
+</html>
